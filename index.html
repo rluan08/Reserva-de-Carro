@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Reserva de Carro</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reserva de Carro" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    a { -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #22223b;
+      --accent: #e63946;
+      --accent2: #f4a261;
+      --green: #2ec4b6;
+      --text: #f1f1f3;
+      --muted: #888899;
+      --border: rgba(255,255,255,0.07);
+      --radius: 16px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .header-icon { font-size: 1.5rem; }
+
+    /* ── MAIN ── */
+    main {
+      padding: 20px 16px 100px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      margin-top: 28px;
+    }
+
+    /* ── STATUS HOJE ── */
+    .status-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.livre { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.ocupado { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .status-info { flex: 1; }
+    .status-info strong {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .status-info p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── RESERVAS ── */
+    .reserva-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      animation: fadeUp 0.4s ease both;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .reserva-card:hover { border-color: rgba(255,255,255,0.14); }
+
+    .reserva-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .reserva-body { flex: 1; min-width: 0; }
+    .reserva-nome {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .reserva-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .reserva-meta span { display: flex; align-items: center; gap: 3px; }
+    .reserva-destino {
+      font-size: 0.8rem;
+      color: var(--accent2);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reserva-actions { display: flex; align-items: center; }
+    .btn-cancel {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.2s;
+    }
+    .btn-cancel:hover { color: var(--accent); }
+
+    /* badge de data */
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+      margin-top: 6px;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    /* ── FAB (botão flutuante) ── */
+    .fab {
+      position: fixed;
+      bottom: 28px;
+      right: 20px;
+      left: 20px;
+      max-width: 448px;
+      margin: 0 auto;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 30px rgba(230,57,70,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      z-index: 90;
+    }
+    .fab:active { transform: scale(0.97); box-shadow: 0 4px 15px rgba(230,57,70,0.3); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      overflow-y: auto; /* permite rolar se teclado empurrar conteúdo */
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 28px 20px 40px;
+      width: 100%;
+      max-width: 480px;
+      transform: translateY(30px);
+      transition: transform 0.3s cubic-bezier(.22,.9,.36,1);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0; /* não deixa o modal encolher */
+      align-self: flex-end;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 auto 24px;
+    }
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    /* ── FORM ── */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    input, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px; /* mínimo 16px — evita zoom automático no iOS */
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.6);
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-submit:active:not(:disabled) { opacity: 0.8; }
+
+    /* ── MODAL CANCELAR ── */
+    .modal-cancel-body { text-align: center; padding: 10px 0; }
+    .modal-cancel-body .icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .modal-cancel-body h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    .modal-cancel-body p { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+    .btn-danger {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-ghost {
+      width: 100%;
+      background: var(--surface2);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 300;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: var(--green); color: var(--green); }
+    .toast.error { border-color: var(--accent); color: var(--accent); }
+
+    /* ── LOADING ── */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🚗 Reserva de <span>Carro</span></div>
+  <div class="header-icon" id="headerDate"></div>
+</header>
+
+<main id="app">
+  <div class="loading"><div class="spinner"></div> Carregando...</div>
+</main>
+
+<button class="fab" onclick="abrirModal()">
+  <span>＋</span> Nova Reserva
+</button>
+
+<!-- Modal Nova Reserva -->
+<div class="modal-overlay" id="modalOverlay" onclick="fecharModalFora(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 Nova Reserva</div>
+
+    <div class="field">
+      <label>Seu nome</label>
+      <input type="text" id="inputNome" placeholder="Ex: João Silva" maxlength="40" />
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Saída</label>
+        <input type="datetime-local" id="inputSaida" />
+      </div>
+      <div class="field">
+        <label>Retorno</label>
+        <input type="datetime-local" id="inputRetorno" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Destino / Motivo</label>
+      <input type="text" id="inputDestino" placeholder="Ex: Reunião na prefeitura" maxlength="80" />
+    </div>
+
+    <button class="btn-submit" id="btnSalvar" onclick="salvarReserva()">Confirmar Reserva</button>
+  </div>
+</div>
+
+<!-- Modal Cancelar -->
+<div class="modal-overlay" id="modalCancelarOverlay" onclick="fecharCancelarFora(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-cancel-body">
+      <div class="icon">🗑️</div>
+      <h3>Cancelar reserva?</h3>
+      <p id="cancelarInfo">Esta ação não pode ser desfeita.</p>
+      <button class="btn-danger" onclick="confirmarCancelamento()">Sim, cancelar</button>
+      <button class="btn-ghost" onclick="fecharModalCancelar()">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, onSnapshot,
+    deleteDoc, doc, query, orderBy
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── CONFIG FIREBASE ──
+  const firebaseConfig = {
+    apiKey: "AIzaSyABgRhkEsGQUYyl76ppEFPHn8_Hw4a8h_o",
+    authDomain: "reserva-de-carro-87f71.firebaseapp.com",
+    projectId: "reserva-de-carro-87f71",
+    storageBucket: "reserva-de-carro-87f71.firebasestorage.app",
+    messagingSenderId: "85611347217",
+    appId: "1:85611347217:web:bd1f0ee98e19578459a0b0"
+  };
+
+  const firebaseApp = initializeApp(firebaseConfig);
+  const db = getFirestore(firebaseApp);
+
+  // ── ESTADO ──
+  let reservas = [];
+  let cancelarId = null;
+  let cancelarNome = null;
+
+  // ── UTILS ──
+  function iniciais(nome) {
+    return nome.trim().split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
+  }
+  function formatarData(dt) {
+    return new Date(dt).toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'short' });
+  }
+  function formatarHora(dt) {
+    return new Date(dt).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  }
+  function agruparPorData(lista) {
+    const grupos = {};
+    lista.forEach(r => {
+      const d = new Date(r.saida).toDateString();
+      if (!grupos[d]) grupos[d] = [];
+      grupos[d].push(r);
+    });
+    return grupos;
+  }
+  function eHoje(dt) {
+    const hoje = new Date().toDateString();
+    return new Date(dt).toDateString() === hoje;
+  }
+  function labelData(dtStr) {
+    const d = new Date(dtStr);
+    if (eHoje(d)) return '📍 Hoje';
+    const amanha = new Date(); amanha.setDate(amanha.getDate() + 1);
+    if (d.toDateString() === amanha.toDateString()) return '📅 Amanhã';
+    return '📆 ' + d.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long' });
+  }
+
+  // ── HEADER DATE ──
+  document.getElementById('headerDate').textContent =
+    new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'short' });
+
+  // ── RENDER ──
+  function render() {
+    const app = document.getElementById('app');
+    const agora = new Date();
+
+    // Reservas futuras (ou em andamento)
+    const ativas = reservas
+      .filter(r => new Date(r.retorno) > agora)
+      .sort((a, b) => new Date(a.saida) - new Date(b.saida));
+
+    // Status atual
+    const emUso = reservas.find(r =>
+      new Date(r.saida) <= agora && new Date(r.retorno) > agora
+    );
+
+    let html = '';
+
+    // Status card
+    html += `<div class="section-title">Status agora</div>`;
+    if (emUso) {
+      html += `
+        <div class="status-card">
+          <div class="status-dot ocupado"></div>
+          <div class="status-info">
+            <strong>🔴 Carro em uso</strong>
+            <p>${emUso.nome} · retorna às ${formatarHora(emUso.retorno)}</p>
+          </div>
+        </div>`;
+    } else {
+      html += `
+        <div class="status-card">
+          <div class="status-dot livre"></div>
+          <div class="status-info">
+            <strong>🟢 Carro disponível</strong>
+            <p>Nenhuma reserva ativa no momento</p>
+          </div>
+        </div>`;
+    }
+
+    // Próximas reservas
+    html += `<div class="section-title" style="margin-top:28px">Próximas reservas</div>`;
+
+    if (ativas.length === 0) {
+      html += `
+        <div class="empty-state">
+          <div class="icon">🗓️</div>
+          <p>Nenhuma reserva agendada.<br>Toque em <b>Nova Reserva</b> para começar.</p>
+        </div>`;
+    } else {
+      const grupos = agruparPorData(ativas);
+      for (const [datStr, grupo] of Object.entries(grupos)) {
+        html += `<div class="date-badge">${labelData(grupo[0].saida)}</div>`;
+        grupo.forEach((r, i) => {
+          const delay = i * 0.06;
+          html += `
+            <div class="reserva-card" style="animation-delay:${delay}s">
+              <div class="reserva-avatar">${iniciais(r.nome)}</div>
+              <div class="reserva-body">
+                <div class="reserva-nome">${r.nome}</div>
+                <div class="reserva-meta">
+                  <span>🕐 ${formatarHora(r.saida)} – ${formatarHora(r.retorno)}</span>
+                </div>
+                <div class="reserva-destino">📍 ${r.destino}</div>
+              </div>
+              <div class="reserva-actions">
+                <button class="btn-cancel" onclick="pedirCancelamento('${r.id}','${r.nome.replace(/'/g,"\\'")}')">✕</button>
+              </div>
+            </div>`;
+        });
+      }
+    }
+
+    // Reservas passadas (últimas 5)
+    const passadas = reservas
+      .filter(r => new Date(r.retorno) <= agora)
+      .sort((a, b) => new Date(b.saida) - new Date(a.saida))
+      .slice(0, 5);
+
+    if (passadas.length > 0) {
+      html += `<div class="section-title" style="margin-top:28px; opacity:0.5">Histórico recente</div>`;
+      passadas.forEach(r => {
+        html += `
+          <div class="reserva-card" style="opacity:0.45">
+            <div class="reserva-avatar" style="background:linear-gradient(135deg,#444,#666)">${iniciais(r.nome)}</div>
+            <div class="reserva-body">
+              <div class="reserva-nome">${r.nome}</div>
+              <div class="reserva-meta">
+                <span>🕐 ${formatarData(r.saida)} ${formatarHora(r.saida)}–${formatarHora(r.retorno)}</span>
+              </div>
+              <div class="reserva-destino">📍 ${r.destino}</div>
+            </div>
+          </div>`;
+      });
+    }
+
+    app.innerHTML = html;
+  }
+
+  // ── FIRESTORE LISTENER ──
+  const q = query(collection(db, 'reservas'), orderBy('saida'));
+  onSnapshot(q, (snapshot) => {
+    reservas = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  });
+
+  // ── MODAL NOVA RESERVA ──
+  window.abrirModal = function() {
+    // Preencher datas padrão (agora + 1h)
+    const agora = new Date();
+    const mais1h = new Date(agora.getTime() + 60 * 60 * 1000);
+    const mais2h = new Date(agora.getTime() + 2 * 60 * 60 * 1000);
+    const toLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    document.getElementById('inputSaida').value = toLocal(mais1h);
+    document.getElementById('inputRetorno').value = toLocal(mais2h);
+    document.getElementById('modalOverlay').classList.add('open');
+  };
+
+  window.fecharModalFora = function(e) {
+    if (e.target.id === 'modalOverlay') fecharModal();
+  };
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // ── SALVAR ──
+  window.salvarReserva = async function() {
+    const nome = document.getElementById('inputNome').value.trim();
+    const saida = document.getElementById('inputSaida').value;
+    const retorno = document.getElementById('inputRetorno').value;
+    const destino = document.getElementById('inputDestino').value.trim();
+
+    if (!nome) return showToast('Digite seu nome', 'error');
+    if (!saida) return showToast('Informe a saída', 'error');
+    if (!retorno) return showToast('Informe o retorno', 'error');
+    if (!destino) return showToast('Informe o destino', 'error');
+    if (new Date(retorno) <= new Date(saida)) return showToast('Retorno deve ser depois da saída', 'error');
+
+    // Checar conflito
+    const saidaDt = new Date(saida);
+    const retornoDt = new Date(retorno);
+    const conflito = reservas.find(r =>
+      new Date(r.retorno) > new Date() &&
+      saidaDt < new Date(r.retorno) &&
+      retornoDt > new Date(r.saida)
+    );
+    if (conflito) {
+      return showToast(`Conflito com reserva de ${conflito.nome}`, 'error');
+    }
+
+    const btn = document.getElementById('btnSalvar');
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+
+    try {
+      await addDoc(collection(db, 'reservas'), { nome, saida, retorno, destino, criadoEm: new Date().toISOString() });
+      fecharModal();
+      showToast('Reserva confirmada! ✓', 'success');
+      // Salvar nome no localStorage pra próxima vez
+      localStorage.setItem('ultimoNome', nome);
+    } catch (err) {
+      showToast('Erro ao salvar. Tente novamente.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Confirmar Reserva';
+  };
+
+  // Restaurar último nome usado
+  window.addEventListener('DOMContentLoaded', () => {
+    const ultimo = localStorage.getItem('ultimoNome');
+    if (ultimo) document.getElementById('inputNome').value = ultimo;
+  });
+
+  // ── CANCELAR ──
+  window.pedirCancelamento = function(id, nome) {
+    cancelarId = id;
+    cancelarNome = nome;
+    document.getElementById('cancelarInfo').textContent = `Reserva de ${nome} será removida.`;
+    document.getElementById('modalCancelarOverlay').classList.add('open');
+  };
+
+  window.fecharModalCancelar = function() {
+    document.getElementById('modalCancelarOverlay').classList.remove('open');
+    cancelarId = null;
+  };
+
+  window.fecharCancelarFora = function(e) {
+    if (e.target.id === 'modalCancelarOverlay') fecharModalCancelar();
+  };
+
+  window.confirmarCancelamento = async function() {
+    if (!cancelarId) return;
+    try {
+      await deleteDoc(doc(db, 'reservas', cancelarId));
+      fecharModalCancelar();
+      showToast('Reserva cancelada', 'success');
+    } catch {
+      showToast('Erro ao cancelar', 'error');
+    }
+  };
+
+  // ── TOAST ──
+  let toastTimer;
+  window.showToast = function(msg, tipo = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + tipo;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.className = 'toast', 3000);
+  };
+</script>
+
+<!-- Service Worker register -->
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+</body>
+</html>
